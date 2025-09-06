@@ -1,0 +1,109 @@
+================================================================================
+                    INFORMAÇÕES DE HASH PARA REGISTRO NO INPI
+                              DebugMentor Application
+================================================================================
+
+Data de Geração: 06/09/2025
+Hora: 22:54 UTC
+
+================================================================================
+                            HASH PRINCIPAL DO SISTEMA
+================================================================================
+
+Hash SHA-512 (Completo do Código-Fonte):
+3492765d269654cf27ac847fbcbf5a7899e45f9550497d97a6d19298061c530c6d74833607d1c50b0880c4cdd782f2c470ab4c526d98e261d65d205ba8281bf5
+
+Este hash representa a assinatura digital única de todo o código-fonte do sistema
+DebugMentor, incluindo todos os arquivos Python, HTML, CSS e JavaScript.
+
+================================================================================
+                          ARQUIVOS INCLUÍDOS NO HASH
+================================================================================
+
+Arquivos Python (.py):
+- app.py           - Configuração principal da aplicação Flask
+- forms.py         - Definições de formulários WTForms
+- main.py          - Ponto de entrada da aplicação
+- models.py        - Modelos de banco de dados SQLAlchemy
+- routes.py        - Rotas e lógica de negócios
+
+Arquivos de Template HTML (.html):
+- templates/base.html                  - Template base
+- templates/bug_detail.html            - Detalhes de bug
+- templates/dashboard.html             - Dashboard do usuário
+- templates/index.html                 - Página inicial
+- templates/login.html                 - Página de login
+- templates/register.html              - Página de registro
+- templates/technician_bug_detail.html - Detalhes de bug (técnico)
+- templates/technician_dashboard.html  - Dashboard do técnico
+
+Arquivos de Estilo e Scripts:
+- static/style.css    - Estilos CSS personalizados
+- static/script.js    - Scripts JavaScript do frontend
+
+================================================================================
+                        INSTRUÇÕES PARA REGISTRO NO INPI
+================================================================================
+
+1. ACESSE O SISTEMA e-INPI:
+   - Entre no site: https://www.gov.br/inpi/pt-br
+   - Faça login com seu certificado digital ou crie uma conta
+
+2. PREENCHA O FORMULÁRIO DE REGISTRO:
+   - Escolha: "Programa de Computador"
+   - Título do Programa: DebugMentor
+   - Campo Técnico: Sistema de Gerenciamento de Bugs
+   - Linguagem: Python (Flask Framework)
+   - Data de Criação: 2025
+   - Campo Hash: Cole o hash SHA-512 acima
+
+3. DOCUMENTOS NECESSÁRIOS:
+   - Este arquivo (INPI_HASH_INFO.txt)
+   - Primeiras 15 páginas do código-fonte (sugestão: app.py e models.py)
+   - Últimas 15 páginas do código-fonte (sugestão: routes.py)
+   - Manual do usuário ou documentação técnica
+   - Comprovante de pagamento da GRU
+
+4. INFORMAÇÕES TÉCNICAS DO PROGRAMA:
+   
+   Nome: DebugMentor
+   Versão: 1.0.0
+   
+   Descrição: Sistema web para rastreamento e gerenciamento de bugs em 
+   desenvolvimento de software, com funcionalidades de registro de usuários,
+   criação e acompanhamento de bugs, sistema de prioridades, status de 
+   resolução, e painel administrativo para técnicos.
+   
+   Tecnologias Utilizadas:
+   - Backend: Python 3.x com Flask Framework
+   - Banco de Dados: SQLAlchemy (SQLite/PostgreSQL)
+   - Frontend: HTML5, CSS3, JavaScript, Bootstrap 5
+   - Autenticação: Flask-Login
+   - Formulários: Flask-WTF / WTForms
+   
+   Funcionalidades Principais:
+   - Sistema de autenticação de usuários
+   - Cadastro e gerenciamento de bugs
+   - Sistema de prioridades (baixa, normal, alta, urgente)
+   - Status de acompanhamento (novo, em análise, resolvido)
+   - Painel para técnicos com visão completa dos bugs
+   - Sistema de comentários
+   - Interface responsiva
+
+5. VALOR DA GRU (Guia de Recolhimento da União):
+   - Consulte a tabela atualizada no site do INPI
+   - Código do serviço: 730 (Pedido de registro de programa de computador)
+
+================================================================================
+                              OBSERVAÇÕES IMPORTANTES
+================================================================================
+
+- Este hash foi gerado com o algoritmo SHA-512, aceito pelo INPI
+- Mantenha este arquivo seguro como comprovante da integridade do código
+- O hash é único e identifica esta versão específica do código
+- Qualquer alteração no código gerará um hash diferente
+- Guarde uma cópia do código-fonte exatamente como estava quando o hash foi gerado
+
+================================================================================
+                                    FIM DO DOCUMENTO
+================================================================================
