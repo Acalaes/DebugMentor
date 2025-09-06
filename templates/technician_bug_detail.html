@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+
+{% block title %}Bug #{{ bug.id }} - Painel do Técnico{% endblock %}
+
+{% block content %}
+<div class="dashboard-section">
+    <!-- Bug Header -->
+    <div class="bug-header mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h3>Bug #{{ bug.id }}: {{ bug.title }}</h3>
+                <p class="text-muted mb-0">
+                    <i class="fas fa-user"></i> Cliente: {{ bug.user.name }} ({{ bug.user.email }})
+                </p>
+            </div>
+            <div>
+                <a href="{{ url_for('technician_dashboard') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Voltar ao Painel
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bug Details -->
+    <div class="row">
+        <div class="col-md-8">
+            <!-- Bug Information -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-bug"></i> Detalhes do Bug</h5>
+                </div>
+                <div class="card-body">
+                    <h6>Descrição:</h6>
+                    <p>{{ bug.description }}</p>
+                    
+                    {% if bug.url %}
+                    <h6>URL:</h6>
+                    <p><a href="{{ bug.url }}" target="_blank">{{ bug.url }}</a></p>
+                    {% endif %}
+                    
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <h6>Data de Criação:</h6>
+                            <p>{{ bug.created_at.strftime('%d/%m/%Y às %H:%M') }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Última Atualização:</h6>
+                            <p>{{ bug.updated_at.strftime('%d/%m/%Y às %H:%M') }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Comments Section -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-comments"></i> Comunicação</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Comment List -->
+                    <div class="comments-list mb-4">
+                        {% if bug.comments %}
+                            {% for comment in bug.comments|sort(attribute='created_at') %}
+                            <div class="comment-item mb-3 p-3 {% if comment.author.is_technician %}comment-technician{% else %}comment-client{% endif %}">
+                                <div class="comment-header mb-2">
+                                    <strong>
+                                        {% if comment.author.is_technician %}
+                                        <i class="fas fa-user-cog"></i> {{ comment.author.name }} (Técnico)
+                                        {% else %}
+                                        <i class="fas fa-user"></i> {{ comment.author.name }} (Cliente)
+                                        {% endif %}
+                                    </strong>
+                                    <small class="text-muted ms-2">
+                                        {{ comment.created_at.strftime('%d/%m/%Y às %H:%M') }}
+                                    </small>
+                                </div>
+                                <div class="comment-content">
+                                    {{ comment.content }}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted">Nenhum comentário ainda. Seja o primeiro a comentar!</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Add Comment Form -->
+                    <div class="add-comment-form">
+                        <h6>Adicionar Comentário:</h6>
+                        <form method="POST" action="{{ url_for('add_comment', bug_id=bug.id) }}">
+                            {{ comment_form.hidden_tag() }}
+                            {{ comment_form.content() }}
+                            <div class="mt-2">
+                                {{ comment_form.submit() }}
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <!-- Status Management -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-tasks"></i> Gerenciar Bug</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Current Status -->
+                    <div class="mb-3">
+                        <h6>Status Atual:</h6>
+                        {% if bug.status == 'em_analise' %}
+                        <span class="badge bg-primary fs-6">Em Análise</span>
+                        {% elif bug.status == 'resolvido' %}
+                        <span class="badge bg-success fs-6">Resolvido</span>
+                        {% else %}
+                        <span class="badge bg-secondary fs-6">Novo</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <h6>Prioridade Atual:</h6>
+                        {% if bug.priority == 'urgente' %}
+                        <span class="badge bg-danger fs-6">Urgente</span>
+                        {% elif bug.priority == 'alta' %}
+                        <span class="badge bg-warning fs-6">Alta</span>
+                        {% elif bug.priority == 'normal' %}
+                        <span class="badge bg-info fs-6">Normal</span>
+                        {% else %}
+                        <span class="badge bg-secondary fs-6">Baixa</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <h6>Técnico Responsável:</h6>
+                        {% if bug.technician %}
+                        <p>{{ bug.technician.name }}</p>
+                        {% else %}
+                        <p class="text-muted">Não atribuído</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Assign to Me Button -->
+                    {% if not bug.technician or bug.technician.id != current_user.id %}
+                    <form method="POST" action="{{ url_for('assign_bug', bug_id=bug.id) }}" class="mb-3">
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="fas fa-user-plus"></i> Atribuir a Mim
+                        </button>
+                    </form>
+                    {% endif %}
+
+                    <!-- Update Status Form -->
+                    {% if bug.technician and bug.technician.id == current_user.id %}
+                    <hr>
+                    <h6>Atualizar Status:</h6>
+                    <form method="POST" action="{{ url_for('update_bug_status', bug_id=bug.id) }}">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-3">
+                            {{ form.status.label(class="form-label") }}
+                            {{ form.status() }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.priority.label(class="form-label") }}
+                            {{ form.priority() }}
+                        </div>
+                        
+                        {{ form.submit(class="btn btn-primary w-100") }}
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-bolt"></i> Ações Rápidas</h5>
+                </div>
+                <div class="card-body">
+                    {% if bug.user.email %}
+                    <a href="mailto:{{ bug.user.email }}" class="btn btn-outline-primary w-100 mb-2">
+                        <i class="fas fa-envelope"></i> Email ao Cliente
+                    </a>
+                    {% endif %}
+                    
+                    {% if bug.url %}
+                    <a href="{{ bug.url }}" target="_blank" class="btn btn-outline-info w-100">
+                        <i class="fas fa-external-link-alt"></i> Visitar URL do Bug
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.bug-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 2rem;
+    border-radius: 10px;
+    margin: -2rem -2rem 2rem -2rem;
+}
+
+.bug-header h3 {
+    margin: 0;
+}
+
+.comment-item {
+    border-radius: 10px;
+    background: #f8f9fa;
+}
+
+.comment-technician {
+    background: #e8f5e9;
+    border-left: 4px solid #4caf50;
+}
+
+.comment-client {
+    background: #fff3e0;
+    border-left: 4px solid #ff9800;
+}
+
+.card {
+    border: none;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.card-header {
+    background: #f8f9fa;
+    border-bottom: 2px solid #e9ecef;
+}
+</style>
+{% endblock %}

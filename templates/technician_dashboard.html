@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}Painel do Técnico - DebugMentor{% endblock %}
+
+{% block content %}
+<div class="dashboard-section">
+    <!-- Technician Info -->
+    <div class="technician-header mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h3><i class="fas fa-user-cog"></i> Painel do Técnico</h3>
+                <p class="text-muted mb-0">{{ current_user.name }} - {{ current_user.email }}</p>
+            </div>
+            <div>
+                <span class="badge bg-primary fs-6">{{ bugs|length }} bug{{ 's' if bugs|length != 1 else '' }}</span>
+                <span class="badge bg-warning fs-6 ms-2">
+                    {{ bugs|selectattr('technician_id', 'equalto', current_user.id)|list|length }} atribuído{{ 's' if bugs|selectattr('technician_id', 'equalto', current_user.id)|list|length != 1 else '' }} a você
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-section mb-4">
+        <form method="GET" class="row g-3">
+            <div class="col-md-4">
+                <label for="status" class="form-label">Filtrar por Status</label>
+                <select name="status" id="status" class="form-control" onchange="this.form.submit()">
+                    <option value="all" {% if status_filter == 'all' %}selected{% endif %}>Todos</option>
+                    <option value="novo" {% if status_filter == 'novo' %}selected{% endif %}>Novos</option>
+                    <option value="em_analise" {% if status_filter == 'em_analise' %}selected{% endif %}>Em Análise</option>
+                    <option value="resolvido" {% if status_filter == 'resolvido' %}selected{% endif %}>Resolvidos</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="priority" class="form-label">Filtrar por Prioridade</label>
+                <select name="priority" id="priority" class="form-control" onchange="this.form.submit()">
+                    <option value="all" {% if priority_filter == 'all' %}selected{% endif %}>Todas</option>
+                    <option value="urgente" {% if priority_filter == 'urgente' %}selected{% endif %}>Urgente</option>
+                    <option value="alta" {% if priority_filter == 'alta' %}selected{% endif %}>Alta</option>
+                    <option value="normal" {% if priority_filter == 'normal' %}selected{% endif %}>Normal</option>
+                    <option value="baixa" {% if priority_filter == 'baixa' %}selected{% endif %}>Baixa</option>
+                </select>
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <a href="{{ url_for('technician_dashboard') }}" class="btn btn-secondary">Limpar Filtros</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Bug List -->
+    <div class="bugs-section">
+        <h4 class="mb-4">Todos os Bugs do Sistema</h4>
+        
+        {% if not bugs %}
+        <div class="empty-state">
+            <div class="empty-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h3 class="empty-title">Nenhum bug encontrado!</h3>
+            <p class="empty-description">Não há bugs com os filtros selecionados.</p>
+        </div>
+        {% else %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Título</th>
+                        <th>Cliente</th>
+                        <th>Prioridade</th>
+                        <th>Status</th>
+                        <th>Técnico</th>
+                        <th>Data</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for bug in bugs %}
+                    <tr class="{% if bug.status == 'resolvido' %}table-success{% elif bug.status == 'em_analise' %}table-info{% endif %}">
+                        <td>#{{ bug.id }}</td>
+                        <td>
+                            <a href="{{ url_for('technician_bug_detail', bug_id=bug.id) }}" class="text-decoration-none">
+                                {{ bug.title[:50] }}{% if bug.title|length > 50 %}...{% endif %}
+                            </a>
+                        </td>
+                        <td>{{ bug.user.name }}</td>
+                        <td>
+                            {% if bug.priority == 'urgente' %}
+                            <span class="badge bg-danger">Urgente</span>
+                            {% elif bug.priority == 'alta' %}
+                            <span class="badge bg-warning">Alta</span>
+                            {% elif bug.priority == 'normal' %}
+                            <span class="badge bg-info">Normal</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Baixa</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if bug.status == 'em_analise' %}
+                            <span class="badge bg-primary">Em Análise</span>
+                            {% elif bug.status == 'resolvido' %}
+                            <span class="badge bg-success">Resolvido</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Novo</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if bug.technician %}
+                            {{ bug.technician.name }}
+                            {% else %}
+                            <span class="text-muted">Não atribuído</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ bug.created_at.strftime('%d/%m/%Y') }}</td>
+                        <td>
+                            <a href="{{ url_for('technician_bug_detail', bug_id=bug.id) }}" class="btn btn-sm btn-primary">
+                                <i class="fas fa-eye"></i> Ver
+                            </a>
+                            {% if not bug.technician %}
+                            <form method="POST" action="{{ url_for('assign_bug', bug_id=bug.id) }}" style="display: inline;">
+                                <button type="submit" class="btn btn-sm btn-success">
+                                    <i class="fas fa-user-plus"></i> Atribuir
+                                </button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.technician-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 2rem;
+    border-radius: 10px;
+    margin: -2rem -2rem 2rem -2rem;
+}
+
+.filter-section {
+    background: #f8f9fa;
+    padding: 1.5rem;
+    border-radius: 10px;
+}
+
+.table-responsive {
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+</style>
+{% endblock %}

@@ -63,12 +63,24 @@
                 {% endif %}
             </div>
             
-            <div class="mb-4">
+            <div class="mb-3">
                 {{ form.url.label(class="form-label") }}
                 {{ form.url() }}
                 {% if form.url.errors %}
                     <div class="invalid-feedback d-block">
                         {% for error in form.url.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="mb-4">
+                {{ form.priority.label(class="form-label") }}
+                {{ form.priority() }}
+                {% if form.priority.errors %}
+                    <div class="invalid-feedback d-block">
+                        {% for error in form.priority.errors %}
                             {{ error }}
                         {% endfor %}
                     </div>
@@ -129,6 +141,18 @@
                 {% endif %}
             </div>
             
+            <div class="mb-3">
+                {{ edit_form.priority.label(class="form-label") }}
+                {{ edit_form.priority() }}
+                {% if edit_form.priority.errors %}
+                    <div class="invalid-feedback d-block">
+                        {% for error in edit_form.priority.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            
             <div class="mb-4">
                 <div class="form-check">
                     {{ edit_form.is_resolved() }}
@@ -166,8 +190,12 @@
                 </div>
                 
                 <div class="bug-content">
-                    <h5 class="bug-title">{{ bug.title }}</h5>
-                    <p class="bug-description">{{ bug.description }}</p>
+                    <h5 class="bug-title">
+                        <a href="{{ url_for('bug_detail', bug_id=bug.id) }}" class="text-decoration-none text-dark">
+                            {{ bug.title }}
+                        </a>
+                    </h5>
+                    <p class="bug-description">{{ bug.description[:200] }}{% if bug.description|length > 200 %}...{% endif %}</p>
                     {% if bug.url %}
                     <p class="bug-url">
                         <i class="fas fa-link"></i> 
@@ -178,8 +206,26 @@
                         <small class="text-muted">
                             <i class="fas fa-calendar"></i> {{ bug.created_at.strftime('%d/%m/%Y às %H:%M') }}
                         </small>
-                        {% if bug.is_resolved %}
+                        {% if bug.priority == 'urgente' %}
+                        <span class="badge bg-danger ms-2">Urgente</span>
+                        {% elif bug.priority == 'alta' %}
+                        <span class="badge bg-warning ms-2">Alta</span>
+                        {% elif bug.priority == 'normal' %}
+                        <span class="badge bg-info ms-2">Normal</span>
+                        {% else %}
+                        <span class="badge bg-secondary ms-2">Baixa</span>
+                        {% endif %}
+                        {% if bug.status == 'em_analise' %}
+                        <span class="badge bg-primary ms-2">Em Análise</span>
+                        {% elif bug.status == 'resolvido' or bug.is_resolved %}
                         <span class="badge bg-success ms-2">Resolvido</span>
+                        {% else %}
+                        <span class="badge bg-secondary ms-2">Novo</span>
+                        {% endif %}
+                        {% if bug.technician %}
+                        <span class="badge bg-dark ms-2">
+                            <i class="fas fa-user-cog"></i> {{ bug.technician.name }}
+                        </span>
                         {% endif %}
                     </div>
                 </div>
