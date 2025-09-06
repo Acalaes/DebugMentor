@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - DebugMentor{% endblock %}
+
+{% block content %}
+<div class="dashboard-section">
+    <!-- User Info -->
+    <div class="user-info mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h3>{{ current_user.name }}</h3>
+                <p class="text-muted mb-0">{{ current_user.email }}</p>
+            </div>
+            <div class="badge bg-primary fs-6">
+                {{ bugs|length }} bug{{ 's' if bugs|length != 1 else '' }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Bug Button -->
+    <div class="mb-4">
+        {% if not show_form and not editing_bug %}
+        <button class="btn btn-success btn-lg" onclick="showAddForm()">
+            <i class="fas fa-plus"></i> Adicionar Novo Bug
+        </button>
+        {% endif %}
+    </div>
+
+    <!-- Add Bug Form -->
+    {% if show_form %}
+    <div class="bug-form-container mb-5">
+        <div class="form-header">
+            <h4><i class="fas fa-bug"></i> Adicionar Novo Bug</h4>
+            <button class="btn btn-outline-secondary" onclick="hideAddForm()">
+                <i class="fas fa-times"></i> Cancelar
+            </button>
+        </div>
+        
+        <form method="POST" action="{{ url_for('add_bug') }}">
+            {{ form.hidden_tag() }}
+            
+            <div class="mb-3">
+                {{ form.title.label(class="form-label") }}
+                {{ form.title() }}
+                {% if form.title.errors %}
+                    <div class="invalid-feedback d-block">
+                        {% for error in form.title.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="mb-3">
+                {{ form.description.label(class="form-label") }}
+                {{ form.description() }}
+                {% if form.description.errors %}
+                    <div class="invalid-feedback d-block">
+                        {% for error in form.description.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="mb-4">
+                {{ form.url.label(class="form-label") }}
+                {{ form.url() }}
+                {% if form.url.errors %}
+                    <div class="invalid-feedback d-block">
+                        {% for error in form.url.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            
+            {{ form.submit() }}
+        </form>
+    </div>
+    {% endif %}
+
+    <!-- Edit Bug Form -->
+    {% if editing_bug %}
+    <div class="bug-form-container mb-5">
+        <div class="form-header">
+            <h4><i class="fas fa-edit"></i> Editar Bug</h4>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-times"></i> Cancelar
+            </a>
+        </div>
+        
+        <form method="POST" action="{{ url_for('edit_bug', bug_id=editing_bug.id) }}">
+            {{ edit_form.hidden_tag() }}
+            
+            <div class="mb-3">
+                {{ edit_form.title.label(class="form-label") }}
+                {{ edit_form.title() }}
+                {% if edit_form.title.errors %}
+                    <div class="invalid-feedback d-block">
+                        {% for error in edit_form.title.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="mb-3">
+                {{ edit_form.description.label(class="form-label") }}
+                {{ edit_form.description() }}
+                {% if edit_form.description.errors %}
+                    <div class="invalid-feedback d-block">
+                        {% for error in edit_form.description.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="mb-3">
+                {{ edit_form.url.label(class="form-label") }}
+                {{ edit_form.url() }}
+                {% if edit_form.url.errors %}
+                    <div class="invalid-feedback d-block">
+                        {% for error in edit_form.url.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="mb-4">
+                <div class="form-check">
+                    {{ edit_form.is_resolved() }}
+                    {{ edit_form.is_resolved.label(class="form-check-label") }}
+                </div>
+            </div>
+            
+            {{ edit_form.submit() }}
+        </form>
+    </div>
+    {% endif %}
+
+    <!-- Bug List -->
+    <div class="bugs-section">
+        <h4 class="mb-4">Seus Bugs</h4>
+        
+        {% if not bugs %}
+        <div class="empty-state">
+            <div class="empty-icon">
+                <i class="fas fa-robot"></i>
+            </div>
+            <h3 class="empty-title">NENHUM BUG CADASTRADO!</h3>
+            <p class="empty-description">Clique em "Adicionar Novo Bug" para começar a gerenciar seus problemas.</p>
+        </div>
+        {% else %}
+        <div class="bug-list">
+            {% for bug in bugs %}
+            <div class="bug-item {% if bug.is_resolved %}bug-resolved{% endif %}">
+                <div class="bug-checkbox">
+                    <form method="POST" action="{{ url_for('toggle_bug', bug_id=bug.id) }}" style="display: inline;">
+                        <input type="checkbox" class="form-check-input" 
+                               {% if bug.is_resolved %}checked{% endif %}
+                               onchange="this.form.submit()">
+                    </form>
+                </div>
+                
+                <div class="bug-content">
+                    <h5 class="bug-title">{{ bug.title }}</h5>
+                    <p class="bug-description">{{ bug.description }}</p>
+                    {% if bug.url %}
+                    <p class="bug-url">
+                        <i class="fas fa-link"></i> 
+                        <a href="{{ bug.url }}" target="_blank">{{ bug.url }}</a>
+                    </p>
+                    {% endif %}
+                    <div class="bug-meta">
+                        <small class="text-muted">
+                            <i class="fas fa-calendar"></i> {{ bug.created_at.strftime('%d/%m/%Y às %H:%M') }}
+                        </small>
+                        {% if bug.is_resolved %}
+                        <span class="badge bg-success ms-2">Resolvido</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="bug-actions">
+                    <a href="{{ url_for('edit_bug', bug_id=bug.id) }}" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <form method="POST" action="{{ url_for('delete_bug', bug_id=bug.id) }}" 
+                          style="display: inline;" 
+                          onsubmit="return confirm('Tem certeza que deseja excluir este bug?')">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function showAddForm() {
+    window.location.href = '{{ url_for("add_bug") }}';
+}
+
+function hideAddForm() {
+    window.location.href = '{{ url_for("dashboard") }}';
+}
+</script>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Login - DebugMentor{% endblock %}
+
+{% block content %}
+<div class="auth-section">
+    <div class="auth-container">
+        <div class="auth-header">
+            <h2><i class="fas fa-sign-in-alt"></i> Fazer Login</h2>
+            <p>Entre na sua conta para gerenciar seus bugs</p>
+        </div>
+        
+        <form method="POST" class="auth-form">
+            {{ form.hidden_tag() }}
+            
+            <div class="mb-3">
+                {{ form.email.label(class="form-label") }}
+                {{ form.email() }}
+                {% if form.email.errors %}
+                    <div class="invalid-feedback d-block">
+                        {% for error in form.email.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="mb-4">
+                {{ form.password.label(class="form-label") }}
+                {{ form.password() }}
+                {% if form.password.errors %}
+                    <div class="invalid-feedback d-block">
+                        {% for error in form.password.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            
+            {{ form.submit() }}
+        </form>
+        
+        <div class="auth-footer">
+            <p>Não tem uma conta? <a href="{{ url_for('register') }}">Cadastre-se aqui</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
