@@ -166,6 +166,15 @@ def toggle_bug(bug_id):
         return redirect(url_for('dashboard'))
     
     bug.is_resolved = not bug.is_resolved
+    # Sync the status field with is_resolved
+    if bug.is_resolved:
+        bug.status = 'resolvido'
+    else:
+        # If reopening, check if it has a technician assigned
+        if bug.technician_id:
+            bug.status = 'em_analise'
+        else:
+            bug.status = 'novo'
     db.session.commit()
     status = "resolvido" if bug.is_resolved else "não resolvido"
     flash(f'Bug marcado como {status}!', 'success')
