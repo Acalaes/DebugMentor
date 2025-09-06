@@ -39,7 +39,13 @@ def login():
             login_user(user)
             flash('Login realizado com sucesso!', 'success')
             next_page = request.args.get('next')
-            return redirect(next_page) if next_page else redirect(url_for('dashboard'))
+            if next_page:
+                return redirect(next_page)
+            # Redirect technicians to their special dashboard
+            if user.is_technician:
+                return redirect(url_for('technician_dashboard'))
+            else:
+                return redirect(url_for('dashboard'))
         flash('Email ou senha incorretos.', 'danger')
     
     return render_template('login.html', form=form)
@@ -70,7 +76,11 @@ def register():
         
         login_user(user)
         flash('Cadastro realizado com sucesso! Bem-vindo ao DebugMentor!', 'success')
-        return redirect(url_for('dashboard'))
+        # Redirect technicians to their special dashboard
+        if user.is_technician:
+            return redirect(url_for('technician_dashboard'))
+        else:
+            return redirect(url_for('dashboard'))
     
     return render_template('register.html', form=form)
 
@@ -78,6 +88,9 @@ def register():
 @login_required
 def dashboard():
     """User dashboard showing their bugs"""
+    # Redirect technicians to their special dashboard
+    if current_user.is_technician:
+        return redirect(url_for('technician_dashboard'))
     bugs = Bug.query.filter_by(user_id=current_user.id).order_by(Bug.created_at.desc()).all()
     return render_template('dashboard.html', bugs=bugs)
 
